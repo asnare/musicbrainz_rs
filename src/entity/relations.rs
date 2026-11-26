@@ -31,7 +31,6 @@ pub struct Relation {
     pub attributes: Option<Vec<String>>,
     #[serde(flatten)]
     pub content: RelationContent,
-    /// Credited names of relationship attributes, keyed by canonical attribute name.
     pub attribute_credits: Option<HashMap<String, String>>,
     pub attribute_values: Option<HashMap<String, String>>,
     pub attribute_ids: Option<HashMap<String, String>>,
