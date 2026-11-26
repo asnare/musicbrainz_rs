@@ -31,6 +31,8 @@ pub struct Relation {
     pub attributes: Option<Vec<String>>,
     #[serde(flatten)]
     pub content: RelationContent,
+    /// Credited names of relationship attributes, keyed by canonical attribute name.
+    pub attribute_credits: Option<HashMap<String, String>>,
     pub attribute_values: Option<HashMap<String, String>>,
     pub attribute_ids: Option<HashMap<String, String>>,
     /// There are a huge number of different relationship types. The lists (organised per types of
@@ -75,4 +77,32 @@ pub enum RelationContent {
     Series(Box<Series>),
     Url(Box<Url>),
     Work(Box<Work>),
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Relation;
+    use serde_json::json;
+
+    #[test]
+    fn preserves_credited_instrument_names() {
+        let relation: Relation = serde_json::from_value(json!({
+            "type": "instrument",
+            "type-id": "59054b12-01ac-43ee-a618-285fd397e461",
+            "target-type": "artist",
+            "direction": "backward",
+            "attributes": ["concert flute", "solo"],
+            "attribute-credits": { "concert flute": "flute" },
+            "artist": {
+                "id": "soloist", "name": "Alexander Kiskachi",
+                "sort-name": "Kiskachi, Alexander", "disambiguation": ""
+            }
+        }))
+        .unwrap();
+
+        assert_eq!(
+            relation.attribute_credits.unwrap()["concert flute"],
+            "flute"
+        );
+    }
 }
